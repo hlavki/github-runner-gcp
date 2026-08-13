@@ -1,0 +1,11 @@
+[Unit]
+Description=GitHub Actions GCP runner controller (webhook receiver)
+After=network-online.target
+
+[Service]
+ExecStart=/opt/github-runner-gcp/scripts/run-local.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

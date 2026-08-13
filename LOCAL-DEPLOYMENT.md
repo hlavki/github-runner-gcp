@@ -50,6 +50,9 @@ what the controller reacts to. (The repo also has a permanent local runner
 
 Units live in `~/.config/systemd/user/`; lingering is on
 (`loginctl enable-linger`) so everything survives logout and reboot.
+Reference copies are kept in [`systemd/`](systemd/) in this repo — after
+editing them there, copy to `~/.config/systemd/user/` and run
+`systemctl --user daemon-reload`.
 
 | Unit | Purpose |
 |---|---|

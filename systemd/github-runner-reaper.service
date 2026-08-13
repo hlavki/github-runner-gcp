@@ -1,0 +1,7 @@
+[Unit]
+Description=Delete orphaned GitHub runner VMs older than 1 hour
+
+[Service]
+Type=oneshot
+Environment=MAX_AGE_MINUTES=60
+ExecStart=/opt/github-runner-gcp/.venv/bin/python /opt/github-runner-gcp/scripts/reap-orphans.py fadebox-dev europe-west3-a
