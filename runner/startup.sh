@@ -90,6 +90,12 @@ fi
 
 usermod -aG docker "${RUNNER_USER}"
 
+# Passwordless sudo: workflows may need root (apt installs etc.). The VM
+# is single-job, ephemeral and has no GCP service account, so this does
+# not widen the blast radius beyond the VM itself.
+echo "${RUNNER_USER} ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/${RUNNER_USER}"
+chmod 440 "/etc/sudoers.d/${RUNNER_USER}"
+
 install -d -o "${RUNNER_USER}" -g "${RUNNER_USER}" "${RUNNER_HOME}"
 cd "${RUNNER_HOME}"
 
