@@ -3,7 +3,7 @@
 Ephemeral, self-hosted GitHub Actions runners on GCP Spot VMs.
 
 > **Note:** the controller can also run on any Linux host under systemd
-> instead of Cloud Run — see [INSTALL.md](INSTALL.md).
+> instead of Cloud Run — see [INSTALLATION.md](INSTALLATION.md).
 
 ```
 GitHub repository
@@ -36,46 +36,12 @@ github-gcp-runner/
 └── cloudbuild.yaml
 ```
 
-## Prerequisites
+## Installation
 
-- A GCP project with billing enabled
-- `gcloud`, `terraform` >= 1.7, and optionally Docker
-- A fine-grained GitHub PAT scoped to the one repository, with
-  **Repository permissions → Administration → Self-hosted runners:
-  Read and write**. That permission is what the `generate-jitconfig`
-  endpoint requires.
-
-## Deploy
-
-```bash
-gcloud auth login
-gcloud auth application-default login
-gcloud config set project YOUR_PROJECT
-
-cp terraform/terraform.tfvars.example terraform/terraform.tfvars
-# fill in project_id, github_owner, github_repo, github_pat,
-# and a strong github_webhook_secret (openssl rand -hex 32)
-
-./scripts/deploy.sh
-```
-
-`deploy.sh` applies the Artifact Registry repository first, pushes the
-controller image, then applies everything else — Cloud Run will not
-start without an image to pull, and the registry does not exist until
-Terraform creates it.
-
-Then in the repository: **Settings → Webhooks → Add webhook**
-
-| Field | Value |
-|---|---|
-| Payload URL | `terraform output -raw webhook_url` |
-| Content type | `application/json` |
-| Secret | same as `github_webhook_secret` |
-| Events | Let me select individual events → **Workflow jobs** |
-
-Copy `.github/workflows/test-runner.yml` into the repository and push.
-A VM named `github-runner-<job id>` should appear in Compute Engine,
-run the job, and disappear.
+See **[INSTALLATION.md](INSTALLATION.md)** for the full step-by-step
+guide (local systemd controller). For the Cloud Run variant, fill in
+`terraform/terraform.tfvars` (from the `.example`) and run
+`./scripts/deploy.sh`; the webhook setup is the same in both cases.
 
 ## How a job gets a runner
 
