@@ -1,0 +1,16 @@
+terraform/terraform.tfvars
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+*.log
+__pycache__/
+*.pyc
+.env.local
+.env
+*.env.local
+.venv/
+*.pem
+*.key
+credentials*.json
+service-account*.json

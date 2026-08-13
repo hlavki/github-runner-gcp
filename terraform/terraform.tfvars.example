@@ -1,0 +1,26 @@
+# Copy to terraform.tfvars and fill in. Never commit the real file.
+
+project_id = "my-gcp-project"
+
+region = "europe-west3"
+zone   = "europe-west3-a"
+
+github_owner = "YOUR_GITHUB_USERNAME"
+github_repo  = "YOUR_REPOSITORY"
+
+# openssl rand -hex 32
+github_webhook_secret = "change-this-to-a-long-random-secret"
+
+# Fine-grained PAT, repository permission:
+#   Administration -> Self-hosted runners: Read and write
+github_pat = "github_pat_xxxxxxxxxxxxxxxxxxxx"
+
+machine_type = "e2-standard-2"
+disk_size_gb = 30
+
+# Label the workflow must request via runs-on.
+runner_label = "gcp"
+
+# Leave empty to resolve the newest actions/runner release at boot,
+# or pin (e.g. "2.323.0") to avoid the unauthenticated GitHub API call.
+runner_version = ""

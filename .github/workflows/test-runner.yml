@@ -1,0 +1,43 @@
+name: Test GCP runner
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  test:
+    # The "gcp" label is what makes the Cloud Run controller provision
+    # a Spot VM for this job. Without it the job queues forever.
+    runs-on:
+      - self-hosted
+      - linux
+      - x64
+      - gcp
+
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: System information
+        run: |
+          echo "Runner: $RUNNER_NAME"
+          echo "OS: $RUNNER_OS"
+          echo "Architecture: $RUNNER_ARCH"
+
+          echo "CPU:"
+          nproc
+
+          echo "Memory:"
+          free -h
+
+          echo "Disk:"
+          df -h /
+
+          echo "Docker:"
+          docker version
+
+      - name: Test
+        run: |
+          echo "Hello from GCP Spot VM"

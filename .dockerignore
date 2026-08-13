@@ -1,0 +1,5 @@
+terraform/
+.github/
+.git/
+*.md
+__pycache__/
