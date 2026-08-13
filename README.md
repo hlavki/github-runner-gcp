@@ -2,8 +2,8 @@
 
 Ephemeral, self-hosted GitHub Actions runners on GCP Spot VMs.
 
-> **Note:** on this machine the controller runs locally under systemd, not on
-> Cloud Run — see [LOCAL-DEPLOYMENT.md](LOCAL-DEPLOYMENT.md).
+> **Note:** the controller can also run on any Linux host under systemd
+> instead of Cloud Run — see [INSTALL.md](INSTALL.md).
 
 ```
 GitHub repository

@@ -2,8 +2,7 @@
 
 How to stand up this deployment on a fresh machine: the controller runs
 locally under systemd and provisions ephemeral GitHub Actions runners on GCP
-Spot VMs. See [LOCAL-DEPLOYMENT.md](LOCAL-DEPLOYMENT.md) for the architecture
-and operations reference.
+Spot VMs. See [README.md](README.md) for the architecture.
 
 ## 1. Prerequisites
 
@@ -60,9 +59,7 @@ kill %1
 ## 7. Expose it publicly
 
 Route `https://<your-domain>/` to `<host>:<PORT>` through your reverse proxy
-with a valid TLS cert. (On this box: HAProxy config in
-`/opt/fillbot/reverse-proxy`, see the HAProxy section in
-[LOCAL-DEPLOYMENT.md](LOCAL-DEPLOYMENT.md).)
+with a valid TLS cert.
 
 ## 8. Add the GitHub webhook
 
@@ -100,3 +97,31 @@ journalctl --user -u github-runner-controller -f
 Expect: webhook received → VM created → job succeeds in GitHub → VM deleted.
 Verify the zone is empty afterwards:
 `gcloud compute instances list --project <PROJECT_ID>`.
+
+## Day-to-day operations
+
+```bash
+journalctl --user -u github-runner-controller -f    # tail controller logs
+systemctl --user restart github-runner-controller   # after editing .env.local or runner/startup.sh
+systemctl --user status github-runner-controller
+systemctl --user list-timers github-runner-reaper.timer
+journalctl --user -u github-runner-reaper           # reaper history
+```
+
+The unit files in `systemd/` are the reference copies — after editing them,
+copy to `~/.config/systemd/user/` and run `systemctl --user daemon-reload`.
+
+## Security notes
+
+- The webhook endpoint is public and constantly probed by internet scanners;
+  every request without a valid HMAC signature (`X-Hub-Signature-256`) is
+  rejected, so the webhook secret is the real credential — treat it like one.
+  Rotate with `openssl rand -hex 32`, then update both `.env.local` (restart
+  the service) and the webhook settings in the GitHub repo.
+- Runner VMs are created with **no service account** — a compromised job can't
+  touch GCP.
+- VM names are derived from the job id, so duplicate webhook deliveries hit a
+  409 and are ignored.
+- The reaper deletes runner VMs older than `MAX_AGE_MINUTES` (set in
+  `systemd/github-runner-reaper.service`) regardless of whether a job is still
+  running — keep it above your longest expected job duration.
